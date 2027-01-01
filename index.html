@@ -13,8 +13,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <!-- SheetJS pour la lecture de tous les fichiers Excel (.xlsx, .xls, .ods, .xlsm) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <!-- html2pdf.js pour le téléchargement direct en PDF -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <!-- Police Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -69,8 +67,32 @@
       break-inside: avoid;
     }
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print {
         display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      article {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        margin-bottom: 12px !important;
+      }
+      .chart-wrapper {
+        height: 220px !important;
       }
     }
   </style>
@@ -616,12 +638,8 @@
       showToast('CSV préparé téléchargé !');
     });
 
-    // EXPORT PDF COMPLET CORRIGÉ
+    // EXPORT PDF NATIF (ZÉRO COUPURE, FORMAT A4 PARFAIT)
     btnExportPdf.addEventListener('click', () => {
-      const element = resultsScreen;
-      const baseName = state.fileName.replace(/\.[^/.]+$/, '') || 'rapport_analyse';
-
-      // 1. Remplacer temporairement le textarea par un div pour afficher tout le texte
       const textarea = document.getElementById('conclusionTextarea');
       const tempDiv = document.createElement('div');
       tempDiv.className = 'w-full rounded-xl border border-slate-300 bg-slate-50/60 p-4 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap';
@@ -629,43 +647,12 @@
       textarea.style.display = 'none';
       textarea.parentNode.insertBefore(tempDiv, textarea.nextSibling);
 
-      // 2. Empêcher les coupures au milieu des cartes / graphiques
-      const articles = element.querySelectorAll('article');
-      articles.forEach(art => {
-        art.style.pageBreakInside = 'avoid';
-        art.style.breakInside = 'avoid';
-      });
+      window.print();
 
-      const opt = {
-        margin: [8, 8, 8, 8],
-        filename: `${baseName}_rapport.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          scrollY: 0,
-          windowWidth: 1024,
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
-      };
-
-      showToast('Génération du PDF complet en cours...', '📄');
-
-      html2pdf()
-        .set(opt)
-        .from(element)
-        .save()
-        .then(() => {
-          tempDiv.remove();
-          textarea.style.display = '';
-          showToast('PDF complet exporté avec succès !');
-        })
-        .catch(() => {
-          tempDiv.remove();
-          textarea.style.display = '';
-          showToast('Erreur lors de la génération du PDF.', '⚠️');
-        });
+      setTimeout(() => {
+        tempDiv.remove();
+        textarea.style.display = '';
+      }, 500);
     });
 
     // =========================================================================
