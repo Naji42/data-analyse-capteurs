@@ -64,12 +64,17 @@
         height: 220px;
       }
     }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
-  <!-- Notification Toast (remplace alert()) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300 translate-y-3 opacity-0">
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300 translate-y-3 opacity-0 no-print">
     <div class="flex items-center gap-2.5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700">
       <span id="toastIcon">✅</span>
       <span id="toastMessage">Opération effectuée</span>
@@ -77,7 +82,7 @@
   </div>
 
   <!-- En-tête principal -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-[#0F766E] flex items-center justify-center shadow-sm shrink-0">
@@ -90,7 +95,7 @@
             DataAnalyse <span class="text-[#0F766E]">TP</span>
           </h1>
           <p class="text-xs sm:text-sm text-slate-500">
-            Importez n'importe quel fichier CSV pour générer automatiquement les 5 étapes d'analyse
+            Importez n'importe quel fichier CSV ou Excel pour générer automatiquement les 5 étapes d'analyse
           </p>
         </div>
       </div>
@@ -134,9 +139,9 @@
           </p>
         </div>
 
-        <!-- Zone glisser-déposer -->
+        <!-- Zone glisser-déposer UNIQUE (CSV + Excel) -->
         <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-2xl p-8 sm:p-12 bg-slate-50/70 hover:bg-teal-50/40 hover:border-[#0F766E] transition cursor-pointer">
-          <input id="csvFileInput" type="file" accept=".csv, .xlsx, .xls, .ods, .xlsm, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="hidden" />
+          <input id="csvFileInput" type="file" accept=".csv,.xlsx,.xls,.ods,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" />
           <div class="w-14 h-14 rounded-2xl bg-teal-50 text-[#0F766E] border border-teal-100 flex items-center justify-center mx-auto mb-4">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -146,42 +151,9 @@
             Glissez-déposez votre fichier <span class="text-[#0F766E]">.csv</span> ou <span class="text-[#0F766E]">Excel (.xlsx, .xls, .ods, .xlsm)</span> ici
           </p>
           <p class="text-xs text-slate-500 mt-1">
-            ou cliquez pour parcourir votre ordinateur (plusieurs feuilles Excel supportées)
+            ou cliquez pour parcourir votre ordinateur (séparateurs CSV et plusieurs feuilles Excel supportés)
           </p>
         </div>
-
-        <!-- Zone glisser-déposer -->
-        <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-2xl p-8 sm:p-12 bg-slate-50/70 hover:bg-teal-50/40 hover:border-[#0F766E] transition cursor-pointer">
-          <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
-          <div class="w-14 h-14 rounded-2xl bg-teal-50 text-[#0F766E] border border-teal-100 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-          </div>
-          <p class="text-sm sm:text-base font-semibold text-slate-800">
-            Glissez-déposez votre fichier <span class="text-[#0F766E]">.csv</span> ici
-          </p>
-          <p class="text-xs text-slate-500 mt-1">
-            ou cliquez pour parcourir votre ordinateur (séparateurs virgule, point-virgule ou tabulation supportés)
-          </p>
-        </div>
-
-        <div class="relative flex items-center justify-center">
-          <div class="border-t border-slate-200 w-full"></div>
-          <span class="bg-white px-3 text-xs font-medium text-slate-400 uppercase tracking-wider shrink-0">ou tester immédiatement</span>
-          <div class="border-t border-slate-200 w-full"></div>
-        </div>
-
-        <button id="btnLoadSample" type="button" class="inline-flex items-center justify-center gap-2 bg-[#0F766E] hover:bg-[#115E59] active:scale-[0.99] text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-sm transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Charger un fichier d'exemple (capteurs)
-        </button>
-
-        <p class="text-xs text-slate-400">
-          L'exemple génère instantanément 2 665 observations de température, humidité et CO₂ (du 2 au 4 février 2015) avec une anomalie à 45 °C le 3 fév à 10h19.
-        </p>
       </div>
     </section>
 
@@ -302,9 +274,7 @@
             Exclure les valeurs atypiques
           </button>
         </div>
-        <div id="outliersContainer" class="p-5 sm:p-6 space-y-4">
-          <!-- Injecté dynamiquement -->
-        </div>
+        <div id="outliersContainer" class="p-5 sm:p-6 space-y-4"></div>
       </article>
 
       <!-- ÉTAPE 04 : VISUALISER -->
@@ -316,9 +286,7 @@
             <p class="text-xs text-slate-500">Évolution temporelle de chaque variable numérique (échantillonnage intelligent pour des courbes fluides).</p>
           </div>
         </div>
-        <div id="chartsGrid" class="p-5 sm:p-6 grid grid-cols-1 gap-6">
-          <!-- Graphiques Chart.js injectés dynamiquement -->
-        </div>
+        <div id="chartsGrid" class="p-5 sm:p-6 grid grid-cols-1 gap-6"></div>
       </article>
 
       <!-- ÉTAPE 05 : CONCLURE -->
@@ -359,10 +327,10 @@
     </section>
   </main>
 
-  <footer class="border-t border-slate-200 bg-white mt-10">
+  <footer class="border-t border-slate-200 bg-white mt-10 no-print">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <span>DataAnalyse TP — Traitement 100 % local dans votre navigateur.</span>
-      <span>Compatible avec tout fichier CSV structuré.</span>
+      <span>Compatible CSV et Excel (.xlsx, .xls, .ods, .xlsm).</span>
     </div>
   </footer>
 
@@ -377,10 +345,10 @@
       numericCols: [],
       rawRowsCount: 0,
       duplicatesCount: 0,
-      cleanRows: [],          // Lignes sans doublons
+      cleanRows: [],
       excludeOutliers: false,
       outlierRowIndices: new Set(),
-      colOutliers: {},        // { colName: { q1, q3, iqr, lower, upper, items: [] } }
+      colOutliers: {},
       charts: [],
       missingTotal: 0,
       colSummary: [],
@@ -403,14 +371,83 @@
     const headerActions = document.getElementById('headerActions');
     const dropZone = document.getElementById('dropZone');
     const csvFileInput = document.getElementById('csvFileInput');
-    const btnLoadSample = document.getElementById('btnLoadSample');
     const btnReset = document.getElementById('btnReset');
     const btnDownloadCsv = document.getElementById('btnDownloadCsv');
     const btnExportPdf = document.getElementById('btnExportPdf');
     const btnToggleOutliers = document.getElementById('btnToggleOutliers');
+    const sheetSelector = document.getElementById('sheetSelector');
 
     // =========================================================================
-    // ÉCOUTEURS D'ÉVÉNEMENTS (Upload CSV/Excel, Drag & Drop, Toggle, Reset)
+    // UTILITAIRES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-3', 'opacity-0');
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-3', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatNum(n, digits = 2) {
+      if (!Number.isFinite(n)) return '—';
+      return n.toLocaleString('fr-FR', {
+        minimumFractionDigits: Math.abs(n) % 1 === 0 ? 0 : digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function parseNumber(val) {
+      if (val === null || val === undefined) return NaN;
+      if (typeof val === 'number') return val;
+      const s = String(val).trim().replace(/\s/g, '').replace(',', '.');
+      if (s === '' || s.toLowerCase() === 'null' || s.toLowerCase() === 'nan') return NaN;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function quantile(sorted, q) {
+      if (sorted.length === 0) return NaN;
+      const pos = (sorted.length - 1) * q;
+      const base = Math.floor(pos);
+      const rest = pos - base;
+      if (sorted[base + 1] !== undefined) {
+        return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
+      }
+      return sorted[base];
+    }
+
+    function computeStats(values) {
+      const n = values.length;
+      if (n === 0) return { mean: NaN, median: NaN, min: NaN, max: NaN, std: NaN };
+      const sorted = [...values].sort((a, b) => a - b);
+      const sum = values.reduce((acc, v) => acc + v, 0);
+      const mean = sum / n;
+      const median = quantile(sorted, 0.5);
+      const min = sorted[0];
+      const max = sorted[n - 1];
+      const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+      const std = Math.sqrt(variance);
+      return { mean, median, min, max, std };
+    }
+
+    // =========================================================================
+    // LECTURE DES FICHIERS CSV ET EXCEL
     // =========================================================================
     function parseCsvString(csvText, displayName) {
       Papa.parse(csvText, {
@@ -463,9 +500,8 @@
             state.workbookFileName = name;
 
             const sheetWrap = document.getElementById('sheetSelectorWrap');
-            const sheetSelect = document.getElementById('sheetSelector');
             if (workbook.SheetNames.length > 1) {
-              sheetSelect.innerHTML = workbook.SheetNames
+              sheetSelector.innerHTML = workbook.SheetNames
                 .map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
                 .join('');
               sheetWrap.classList.remove('hidden');
@@ -507,112 +543,102 @@
       });
     }
 
-    document.getElementById('sheetSelector').addEventListener('change', (e) => {
+    // Écouteurs d'événements
+    dropZone.addEventListener('click', () => csvFileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drop-active');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('drop-active');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drop-active');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    csvFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+
+    sheetSelector.addEventListener('change', (e) => {
       loadExcelSheet(e.target.value);
     });
-    }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+    btnReset.addEventListener('click', () => {
+      resultsScreen.classList.add('hidden');
+      headerActions.classList.add('hidden');
+      headerActions.classList.remove('flex');
+      uploadScreen.classList.remove('hidden');
+      state.charts.forEach(c => c.destroy());
+      state.charts = [];
+      state.workbook = null;
+      state.workbookFileName = '';
+      document.getElementById('sheetSelectorWrap').classList.add('hidden');
+    });
 
-    function parseNumber(val) {
-      if (val === null || val === undefined) return NaN;
-      if (typeof val === 'number') return val;
-      const s = String(val).trim().replace(/\s/g, '').replace(',', '.');
-      if (s === '' || s.toLowerCase() === 'null' || s.toLowerCase() === 'nan') return NaN;
-      const n = Number(s);
-      return Number.isFinite(n) ? n : NaN;
-    }
+    btnToggleOutliers.addEventListener('click', () => {
+      state.excludeOutliers = !state.excludeOutliers;
+      renderAllSteps();
+      showToast(
+        state.excludeOutliers
+          ? 'Valeurs atypiques exclues des statistiques et graphiques.'
+          : 'Toutes les observations sont à nouveau incluses.'
+      );
+    });
 
-    function quantile(sorted, q) {
-      if (sorted.length === 0) return NaN;
-      const pos = (sorted.length - 1) * q;
-      const base = Math.floor(pos);
-      const rest = pos - base;
-      if (sorted[base + 1] !== undefined) {
-        return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
-      }
-      return sorted[base];
-    }
+    btnDownloadCsv.addEventListener('click', () => {
+      const rows = getActiveRows();
+      const csv = Papa.unparse(rows);
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const baseName = state.fileName.replace(/\.[^/.]+$/, '');
+      a.download = `${baseName}_prepare.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV préparé téléchargé !');
+    });
 
-    function computeStats(values) {
-      const n = values.length;
-      if (n === 0) return { mean: NaN, median: NaN, min: NaN, max: NaN, std: NaN };
-      const sorted = [...values].sort((a, b) => a - b);
-      const sum = values.reduce((acc, v) => acc + v, 0);
-      const mean = sum / n;
-      const median = quantile(sorted, 0.5);
-      const min = sorted[0];
-      const max = sorted[n - 1];
-      const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
-      const std = Math.sqrt(variance);
-      return { mean, median, min, max, std };
-    }
-
-    // =========================================================================
-    // GÉNÉRATEUR DU JEU DE DONNÉES D'EXEMPLE (2 665 observations de capteurs)
-    // =========================================================================
-    function generateSampleData() {
-      const rows = [];
-      // Début : 2 février 2015 à 14:19:00 (2 665 observations, 1 par minute)
-      const startTime = new Date(2015, 1, 2, 14, 19, 0);
-
-      for (let i = 0; i < 2665; i++) {
-        const dt = new Date(startTime.getTime() + i * 60000);
-        const yyyy = dt.getFullYear();
-        const mm = String(dt.getMonth() + 1).padStart(2, '0');
-        const dd = String(dt.getDate()).padStart(2, '0');
-        const hh = String(dt.getHours()).padStart(2, '0');
-        const mi = String(dt.getMinutes()).padStart(2, '0');
-        const dateStr = `${yyyy}-${mm}-${dd} ${hh}:${mi}:00`;
-
-        const hourFrac = dt.getHours() + dt.getMinutes() / 60;
-        const dayWave = Math.sin(((hourFrac - 9) / 24) * Math.PI * 2);
-
-        // Température réaliste (20.2 à 24.4 °C)
-        let temp = 21.5 + 1.2 * dayWave + 0.15 * Math.sin(i / 35);
-        temp = Math.max(20.2, Math.min(24.4, temp));
-
-        // Anomalie demandée : 45.0 °C le 3 février 2015 à 10h19
-        if (dd === '03' && hh === '10' && mi === '19') {
-          temp = 45.0;
-        }
-
-        // Humidité relative (22 % à 31 %)
-        let hum = 25.4 + 2.6 * Math.sin((hourFrac - 12) / 24 * Math.PI * 2 + 0.8) + 0.6 * Math.cos(i / 90);
-        hum = Math.max(22.1, Math.min(31.4, hum));
-
-        // CO2 (ppm) avec pics d'occupation dépassant 1000 ppm (max ~1402 ppm)
-        let co2 = 540 + 40 * Math.sin(i / 50);
-        if (hourFrac >= 9 && hourFrac <= 18) {
-          const occPeak = Math.sin(((hourFrac - 9) / 9) * Math.PI);
-          co2 += 560 * occPeak + 140 * Math.abs(Math.sin(i / 18));
-        }
-        co2 = Math.max(427, Math.min(1402, co2));
-
-        rows.push({
-          'Date': dateStr,
-          'Température (°C)': Number(temp.toFixed(2)),
-          'Humidité (%)': Number(hum.toFixed(2)),
-          'CO₂ (ppm)': Math.round(co2),
-        });
-      }
-
-      processDataset(rows, 'capteurs_salle_exemple.csv');
-      showToast('Jeu d\'exemple chargé (2 665 observations avec anomalie à 45 °C) !', '⚡');
-    }
+    btnExportPdf.addEventListener('click', () => {
+      const element = resultsScreen;
+      const baseName = state.fileName.replace(/\.[^/.]+$/, '') || 'rapport_analyse';
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `${baseName}_rapport.pdf`,
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      };
+      showToast('Génération du PDF en cours...', '📄');
+      html2pdf().set(opt).from(element).save().then(() => {
+        showToast('PDF exporté avec succès !');
+      });
+    });
 
     // =========================================================================
-    // TRAITEMENT & DÉTECTION AUTOMATIQUE D'UN CSV QUELCONQUE
+    // TRAITEMENT & DÉTECTION AUTOMATIQUE
     // =========================================================================
+    function getActiveRows() {
+      if (!state.excludeOutliers) return state.cleanRows;
+      return state.cleanRows.filter((_, idx) => !state.outlierRowIndices.has(idx));
+    }
+
     function processDataset(rawRows, fileName) {
       if (!rawRows || rawRows.length === 0) {
-        showToast('Le fichier CSV est vide ou invalide.', '⚠️');
+        showToast('Le fichier est vide ou invalide.', '⚠️');
         return;
       }
 
@@ -620,7 +646,6 @@
       state.excludeOutliers = false;
       state.rawRowsCount = rawRows.length;
 
-      // Récupérer les en-têtes propres
       const headers = Object.keys(rawRows[0]).filter(h => h && h.trim() !== '');
       state.headers = headers;
 
@@ -661,38 +686,40 @@
       }
       state.dateCol = dateCol;
 
-      // Détection des colonnes numériques + calcul des valeurs manquantes
+      // Analyse des colonnes (numériques vs texte/date)
       const numericCols = [];
       const colSummary = [];
-      let totalMissing = 0;
+      let missingTotal = 0;
 
       for (const h of headers) {
         let validCount = 0;
+        let numCount = 0;
         let missingCount = 0;
-        let numericCount = 0;
-
         for (const row of cleanRows) {
           const val = row[h];
-          const isEmpty = val === null || val === undefined || String(val).trim() === '';
-          if (isEmpty) {
+          const strVal = val === null || val === undefined ? '' : String(val).trim();
+          if (strVal === '' || strVal.toLowerCase() === 'null' || strVal.toLowerCase() === 'nan') {
             missingCount++;
           } else {
             validCount++;
             if (!Number.isNaN(parseNumber(val))) {
-              numericCount++;
+              numCount++;
             }
           }
         }
+        missingTotal += missingCount;
 
-        totalMissing += missingCount;
-        const isNumeric = h !== dateCol && validCount > 0 && (numericCount / validCount) >= 0.75;
-        if (isNumeric) {
+        let typeLabel = 'Texte';
+        if (h === dateCol) {
+          typeLabel = 'Date / Temps';
+        } else if (validCount > 0 && numCount / validCount >= 0.8) {
+          typeLabel = 'Numérique';
           numericCols.push(h);
         }
 
         colSummary.push({
           name: h,
-          type: h === dateCol ? 'Date / Temps' : (isNumeric ? 'Numérique' : 'Texte / Catégorie'),
+          type: typeLabel,
           valid: validCount,
           missing: missingCount,
         });
@@ -700,35 +727,18 @@
 
       state.numericCols = numericCols;
       state.colSummary = colSummary;
-      state.missingTotal = totalMissing;
+      state.missingTotal = missingTotal;
 
-      if (numericCols.length === 0) {
-        showToast('Aucune colonne numérique détectée dans ce fichier.', '⚠️');
-        return;
-      }
-
-      // Détection automatique des valeurs atypiques (méthode IQR)
-      detectOutliers();
-
-      // Afficher l'interface des résultats
-      uploadScreen.classList.add('hidden');
-      resultsScreen.classList.remove('hidden');
-      headerActions.classList.remove('hidden');
-      headerActions.classList.add('flex');
-
-      renderAllSteps();
-    }
-
-    function detectOutliers() {
+      // Détection des valeurs atypiques (méthode IQR)
+      const outlierRowIndices = new Set();
       const colOutliers = {};
-      const allOutlierIndices = new Set();
 
-      for (const col of state.numericCols) {
+      for (const col of numericCols) {
         const vals = [];
-        for (let i = 0; i < state.cleanRows.length; i++) {
-          const n = parseNumber(state.cleanRows[i][col]);
+        cleanRows.forEach((row) => {
+          const n = parseNumber(row[col]);
           if (!Number.isNaN(n)) vals.push(n);
-        }
+        });
         const sorted = [...vals].sort((a, b) => a - b);
         const q1 = quantile(sorted, 0.25);
         const q3 = quantile(sorted, 0.75);
@@ -737,29 +747,31 @@
         const upper = q3 + 1.5 * iqr;
 
         const items = [];
-        for (let i = 0; i < state.cleanRows.length; i++) {
-          const n = parseNumber(state.cleanRows[i][col]);
-          if (!Number.isNaN(n) && (n < lower || n > upper)) {
-            allOutlierIndices.add(i);
+        cleanRows.forEach((row, idx) => {
+          const n = parseNumber(row[col]);
+          if (!Number.isNaN(n) && iqr > 0 && (n < lower || n > upper)) {
+            outlierRowIndices.add(idx);
             items.push({
-              rowIndex: i,
-              label: state.dateCol ? String(state.cleanRows[i][state.dateCol] ?? `Ligne ${i + 1}`) : `Ligne ${i + 1}`,
+              idx,
               value: n,
-              direction: n > upper ? 'Élevée' : 'Basse',
+              label: dateCol ? String(row[dateCol] ?? `Ligne ${idx + 1}`) : `Ligne ${idx + 1}`,
             });
           }
-        }
+        });
 
         colOutliers[col] = { q1, q3, iqr, lower, upper, items };
       }
 
+      state.outlierRowIndices = outlierRowIndices;
       state.colOutliers = colOutliers;
-      state.outlierRowIndices = allOutlierIndices;
-    }
 
-    function getActiveRows() {
-      if (!state.excludeOutliers) return state.cleanRows;
-      return state.cleanRows.filter((_, idx) => !state.outlierRowIndices.has(idx));
+      // Affichage de l'écran de résultats
+      uploadScreen.classList.add('hidden');
+      resultsScreen.classList.remove('hidden');
+      headerActions.classList.remove('hidden');
+      headerActions.classList.add('flex');
+
+      renderAllSteps();
     }
 
     // =========================================================================
@@ -768,192 +780,137 @@
     function renderAllSteps() {
       const activeRows = getActiveRows();
 
-      // Bandeau de titre
+      // Bandeau de synthèse
       document.getElementById('datasetTitle').textContent = state.fileName;
-      let subtitle = `${activeRows.length.toLocaleString('fr-FR')} observations actives • ${state.numericCols.length} variable(s) numérique(s)`;
+      let periodText = `${state.headers.length} colonne(s) détectée(s)`;
       if (state.dateCol && activeRows.length > 0) {
         const firstDate = activeRows[0][state.dateCol];
         const lastDate = activeRows[activeRows.length - 1][state.dateCol];
-        if (firstDate && lastDate) {
-          subtitle += ` • Du ${firstDate} au ${lastDate}`;
-        }
+        periodText = `Période : ${firstDate} → ${lastDate} (${state.dateCol})`;
       }
-      document.getElementById('datasetSubtitle').textContent = subtitle;
+      document.getElementById('datasetSubtitle').textContent = periodText;
 
-      // ÉTAPE 01 : Explorer
+      // Étape 01 : Explorer
       document.getElementById('kpiRows').textContent = state.cleanRows.length.toLocaleString('fr-FR');
       document.getElementById('kpiNumVars').textContent = state.numericCols.length;
       document.getElementById('kpiMissing').textContent = state.missingTotal.toLocaleString('fr-FR');
       document.getElementById('kpiDuplicates').textContent = state.duplicatesCount.toLocaleString('fr-FR');
 
-      const exploreBody = document.getElementById('exploreTableBody');
-      exploreBody.innerHTML = state.colSummary.map(c => `
-        <tr class="hover:bg-slate-50/80 transition">
+      document.getElementById('exploreTableBody').innerHTML = state.colSummary.map(c => `
+        <tr class="hover:bg-slate-50/80">
           <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(c.name)}</td>
           <td class="px-4 py-3">
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+            <span class="inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full ${
               c.type === 'Numérique'
-                ? 'bg-teal-50 text-[#0F766E] border-teal-200'
+                ? 'bg-teal-50 text-[#0F766E] border border-teal-200'
                 : c.type === 'Date / Temps'
-                ? 'bg-sky-50 text-sky-700 border-sky-200'
-                : 'bg-slate-100 text-slate-600 border-slate-200'
-            }">${escapeHtml(c.type)}</span>
+                ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                : 'bg-slate-100 text-slate-600 border border-slate-200'
+            }">${c.type}</span>
           </td>
-          <td class="px-4 py-3 text-right text-slate-700 font-medium">${c.valid.toLocaleString('fr-FR')}</td>
-          <td class="px-4 py-3 text-right ${c.missing > 0 ? 'text-amber-600 font-semibold' : 'text-slate-400'}">${c.missing.toLocaleString('fr-FR')}</td>
+          <td class="px-4 py-3 text-right text-slate-700">${c.valid.toLocaleString('fr-FR')}</td>
+          <td class="px-4 py-3 text-right ${c.missing > 0 ? 'text-amber-700 font-semibold' : 'text-slate-400'}">${c.missing.toLocaleString('fr-FR')}</td>
         </tr>
       `).join('');
 
-      // ÉTAPE 02 : Décrire
+      // Étape 02 : Décrire
       const statsBadge = document.getElementById('statsModeBadge');
-      if (state.excludeOutliers && state.outlierRowIndices.size > 0) {
-        statsBadge.textContent = `Sans les ${state.outlierRowIndices.size} valeur(s) atypique(s)`;
-        statsBadge.className = 'text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full';
+      if (state.excludeOutliers) {
+        statsBadge.textContent = `${state.outlierRowIndices.size} valeur(s) atypique(s) exclue(s)`;
+        statsBadge.className = 'text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full';
       } else {
         statsBadge.textContent = 'Toutes les observations incluses';
         statsBadge.className = 'text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full';
       }
 
-      const computedStatsByCol = {};
-      const statsBody = document.getElementById('statsTableBody');
-      statsBody.innerHTML = state.numericCols.map(col => {
-        const vals = activeRows.map(r => parseNumber(r[col])).filter(v => !Number.isNaN(v));
-        const s = computeStats(vals);
-        computedStatsByCol[col] = s;
+      const statsMap = {};
+      document.getElementById('statsTableBody').innerHTML = state.numericCols.map(col => {
+        const vals = activeRows.map(r => parseNumber(r[col])).filter(n => !Number.isNaN(n));
+        const st = computeStats(vals);
+        statsMap[col] = st;
         return `
-          <tr class="hover:bg-slate-50/80 transition">
+          <tr class="hover:bg-slate-50/80">
             <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(col)}</td>
-            <td class="px-4 py-3 text-right text-slate-800 font-medium">${fmt(s.mean)}</td>
-            <td class="px-4 py-3 text-right text-slate-700">${fmt(s.median)}</td>
-            <td class="px-4 py-3 text-right text-slate-700">${fmt(s.min)}</td>
-            <td class="px-4 py-3 text-right text-slate-700">${fmt(s.max)}</td>
-            <td class="px-4 py-3 text-right text-slate-700">${fmt(s.std)}</td>
+            <td class="px-4 py-3 text-right text-slate-700">${formatNum(st.mean)}</td>
+            <td class="px-4 py-3 text-right text-slate-700">${formatNum(st.median)}</td>
+            <td class="px-4 py-3 text-right text-slate-700">${formatNum(st.min)}</td>
+            <td class="px-4 py-3 text-right text-slate-700">${formatNum(st.max)}</td>
+            <td class="px-4 py-3 text-right text-slate-700">${formatNum(st.std)}</td>
           </tr>
         `;
-      }).join('');
+      }).join('') || '<tr><td colspan="6" class="px-4 py-4 text-center text-slate-500">Aucune variable numérique détectée.</td></tr>';
 
-      // ÉTAPE 03 : Contrôler
-      renderOutliersSection();
-
-      // ÉTAPE 04 : Visualiser
-      renderCharts(activeRows);
-
-      // ÉTAPE 05 : Conclure
-      renderConclusion(computedStatsByCol, activeRows.length);
-    }
-
-    function renderOutliersSection() {
-      const container = document.getElementById('outliersContainer');
+      // Étape 03 : Contrôler
       const totalOutliers = state.outlierRowIndices.size;
-
-      // Mettre à jour le bouton de bascule
-      if (totalOutliers === 0) {
-        btnToggleOutliers.classList.add('hidden');
+      if (state.excludeOutliers) {
+        btnToggleOutliers.textContent = 'Réinclure les valeurs atypiques';
+        btnToggleOutliers.className = 'no-print text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl border transition cursor-pointer bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200 shrink-0';
       } else {
-        btnToggleOutliers.classList.remove('hidden');
-        if (state.excludeOutliers) {
-          btnToggleOutliers.textContent = 'Réinclure les valeurs atypiques';
-          btnToggleOutliers.className = 'no-print text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl border transition cursor-pointer bg-teal-50 text-[#0F766E] border-teal-300 hover:bg-teal-100 shrink-0';
-        } else {
-          btnToggleOutliers.textContent = 'Exclure les valeurs atypiques';
-          btnToggleOutliers.className = 'no-print text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl border transition cursor-pointer bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shrink-0';
-        }
+        btnToggleOutliers.textContent = `Exclure les valeurs atypiques (${totalOutliers})`;
+        btnToggleOutliers.className = 'no-print text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl border transition cursor-pointer bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shrink-0';
       }
+      btnToggleOutliers.disabled = totalOutliers === 0;
 
-      if (totalOutliers === 0) {
-        container.innerHTML = `
-          <div class="rounded-xl bg-teal-50 border border-teal-200 p-4 text-sm text-teal-900 flex items-center gap-2.5">
-            <span>✅</span>
-            <span>Aucune valeur atypique détectée par la méthode IQR dans les variables numériques.</span>
-          </div>
-        `;
-        return;
-      }
-
-      const cardsHtml = state.numericCols.map(col => {
-        const info = state.colOutliers[col];
-        const count = info.items.length;
-        const previewItems = info.items.slice(0, 6);
-        return `
-          <div class="rounded-xl border ${count > 0 ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60'} p-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-semibold text-sm text-slate-900">${escapeHtml(col)}</div>
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-[#0F766E]'
-              }">
-                ${count} atypique${count > 1 ? 's' : ''}
-              </span>
-            </div>
-            <p class="text-xs text-slate-500">
-              Plage normale IQR : <strong>${fmt(info.lower)}</strong> à <strong>${fmt(info.upper)}</strong>
-              (Q1 = ${fmt(info.q1)}, Q3 = ${fmt(info.q3)}).
-            </p>
-            ${count > 0 ? `
-              <div class="flex flex-wrap gap-2 pt-1">
-                ${previewItems.map(it => `
-                  <span class="inline-flex items-center gap-1.5 text-xs bg-white border border-amber-200 text-slate-700 px-2.5 py-1 rounded-lg">
-                    <strong class="text-amber-700">${fmt(it.value)}</strong>
-                    <span class="text-slate-400">(${escapeHtml(it.label)})</span>
-                  </span>
-                `).join('')}
-                ${count > 6 ? `<span class="text-xs text-slate-500 self-center">+ ${count - 6} autre(s)...</span>` : ''}
+      const outliersContainer = document.getElementById('outliersContainer');
+      if (state.numericCols.length === 0) {
+        outliersContainer.innerHTML = '<p class="text-sm text-slate-500">Aucune variable numérique à contrôler.</p>';
+      } else {
+        outliersContainer.innerHTML = state.numericCols.map(col => {
+          const info = state.colOutliers[col];
+          const count = info.items.length;
+          const preview = info.items.slice(0, 5).map(it =>
+            `<span class="inline-flex items-center gap-1 text-xs bg-white border border-amber-200 text-amber-900 px-2 py-1 rounded-lg">${escapeHtml(it.label)} : <strong>${formatNum(it.value)}</strong></span>`
+          ).join(' ');
+          return `
+            <div class="rounded-xl border ${count > 0 ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50/60'} p-4 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-sm font-bold text-slate-900">${escapeHtml(col)}</p>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-teal-50 text-[#0F766E]'}">
+                  ${count > 0 ? `${count} valeur(s) atypique(s)` : 'Aucune anomalie IQR'}
+                </span>
               </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+              <p class="text-xs text-slate-600">
+                Intervalle normal IQR : <strong>[${formatNum(info.lower)} ; ${formatNum(info.upper)}]</strong> (Q1 = ${formatNum(info.q1)}, Q3 = ${formatNum(info.q3)})
+              </p>
+              ${count > 0 ? `<div class="flex flex-wrap gap-1.5 pt-1">${preview}${count > 5 ? `<span class="text-xs text-amber-700 self-center">+ ${count - 5} autre(s)</span>` : ''}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
 
-      const noteHtml = state.excludeOutliers
-        ? `<p class="text-xs font-medium text-[#0F766E]">ℹ️ ${totalOutliers} ligne(s) contenant des valeurs atypiques sont actuellement <strong>exclues</strong> des statistiques, des graphiques et du CSV préparé.</p>`
-        : `<p class="text-xs text-slate-500">Démarche recommandée : comparez ces valeurs avec les mesures voisines et vérifiez le capteur avant de décider de les exclure.</p>`;
-
-      container.innerHTML = noteHtml + `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsHtml}</div>`;
-    }
-
-    function renderCharts(activeRows) {
-      // Détruire les anciens graphiques
+      // Étape 04 : Visualiser
       state.charts.forEach(c => c.destroy());
       state.charts = [];
+      const chartsGrid = document.getElementById('chartsGrid');
+      chartsGrid.innerHTML = '';
 
-      const grid = document.getElementById('chartsGrid');
-      grid.innerHTML = '';
-
-      // Sous-échantillonnage intelligent pour garder des courbes fluides (max ~350 points)
-      const maxPoints = 350;
-      const step = Math.max(1, Math.floor(activeRows.length / maxPoints));
-      const sampledRows = [];
-      for (let i = 0; i < activeRows.length; i += step) {
-        sampledRows.push(activeRows[i]);
-      }
-
-      const labels = sampledRows.map((row, idx) => {
-        if (!state.dateCol) return `#${idx * step + 1}`;
-        const raw = String(row[state.dateCol] ?? '');
-        // Raccourcir légèrement pour la lisibilité
-        return raw.length > 16 ? raw.slice(5, 16) : raw;
+      const maxPoints = 250;
+      const step = Math.max(1, Math.ceil(activeRows.length / maxPoints));
+      const sampledRows = activeRows.filter((_, idx) => idx % step === 0);
+      const labels = sampledRows.map((row, i) => {
+        if (state.dateCol && row[state.dateCol]) {
+          const s = String(row[state.dateCol]);
+          return s.length > 16 ? s.slice(5, 16) : s;
+        }
+        return `#${i * step + 1}`;
       });
 
-      state.numericCols.forEach((col, colIdx) => {
-        const color = CHART_COLORS[colIdx % CHART_COLORS.length];
+      state.numericCols.forEach((col, i) => {
+        const color = CHART_COLORS[i % CHART_COLORS.length];
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 bg-slate-50/40 p-4';
+        card.innerHTML = `
+          <h4 class="text-sm font-bold text-slate-800 mb-3">${escapeHtml(col)}</h4>
+          <div class="chart-wrapper"><canvas></canvas></div>
+        `;
+        chartsGrid.appendChild(card);
+
         const dataPoints = sampledRows.map(r => {
           const n = parseNumber(r[col]);
           return Number.isNaN(n) ? null : n;
         });
 
-        const card = document.createElement('div');
-        card.className = 'bg-slate-50/70 rounded-xl border border-slate-200 p-4';
-        card.innerHTML = `
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="text-sm font-bold text-slate-800">${escapeHtml(col)}</h4>
-            <span class="text-[11px] text-slate-500">${state.dateCol ? 'En fonction du temps' : 'En fonction de l\'index'}</span>
-          </div>
-          <div class="chart-wrapper">
-            <canvas id="chart_${colIdx}"></canvas>
-          </div>
-        `;
-        grid.appendChild(card);
-
-        const ctx = document.getElementById(`chart_${colIdx}`).getContext('2d');
+        const ctx = card.querySelector('canvas').getContext('2d');
         const chart = new Chart(ctx, {
           type: 'line',
           data: {
@@ -963,43 +920,26 @@
               data: dataPoints,
               borderColor: color.border,
               backgroundColor: color.bg,
-              borderWidth: 1.8,
-              pointRadius: 0,
-              pointHoverRadius: 4,
+              borderWidth: 2,
+              pointRadius: activeRows.length <= 60 ? 3 : 0,
               fill: true,
               tension: 0.25,
-              spanGaps: true,
             }],
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 250 },
             interaction: { mode: 'index', intersect: false },
             plugins: {
               legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0F172A',
-                titleFont: { family: 'Inter', size: 12 },
-                bodyFont: { family: 'Inter', size: 12 },
-                padding: 10,
-                cornerRadius: 8,
-              },
             },
             scales: {
               x: {
-                ticks: {
-                  maxTicksLimit: 8,
-                  color: '#64748B',
-                  font: { family: 'Inter', size: 10 },
-                },
+                ticks: { maxTicksLimit: 8, color: '#64748B', font: { size: 11 } },
                 grid: { display: false },
               },
               y: {
-                ticks: {
-                  color: '#64748B',
-                  font: { family: 'Inter', size: 10 },
-                },
+                ticks: { color: '#64748B', font: { size: 11 } },
                 grid: { color: '#E2E8F0' },
               },
             },
@@ -1007,218 +947,27 @@
         });
         state.charts.push(chart);
       });
-    }
 
-    function renderConclusion(statsByCol, activeCount) {
-      const col0 = state.numericCols[0];
-      const s0 = statsByCol[col0];
-      const col1 = state.numericCols[1];
-      const s1 = col1 ? statsByCol[col1] : null;
-      const col2 = state.numericCols[2];
-      const s2 = col2 ? statsByCol[col2] : null;
-
-      const lines = [
-        `1. Le jeu de données « ${state.fileName} » comprend ${activeCount.toLocaleString('fr-FR')} observations actives réparties sur ${state.numericCols.length} variable(s) numérique(s).`,
-        `2. ${col0} varie entre ${fmt(s0.min)} et ${fmt(s0.max)}, avec une moyenne de ${fmt(s0.mean)} (médiane : ${fmt(s0.median)}, écart-type : ${fmt(s0.std)}).`,
-        s1
-          ? `3. ${col1} évolue entre ${fmt(s1.min)} et ${fmt(s1.max)}, pour une moyenne de ${fmt(s1.mean)}.`
-          : `3. Les valeurs manquantes ont été comptabilisées (${state.missingTotal}) et ${state.duplicatesCount} doublon(s) ont été retirés.`,
-        s2
-          ? `4. ${col2} atteint un maximum de ${fmt(s2.max)} (moyenne : ${fmt(s2.mean)}, médiane : ${fmt(s2.median)}).`
-          : `4. La qualité des mesures a été vérifiée par détection automatique des valeurs atypiques (méthode IQR).`,
-        state.outlierRowIndices.size > 0
-          ? `5. ${state.outlierRowIndices.size} valeur(s) atypique(s) ont été détectée(s) et sont actuellement ${state.excludeOutliers ? 'exclues' : 'conservées'} ; il est recommandé de les vérifier avant toute prise de décision.`
-          : `5. Aucune valeur atypique majeure n'a été détectée : les séries mesurées sont globalement cohérentes et exploitables.`,
+      // Étape 05 : Conclure
+      const firstVar = state.numericCols[0];
+      const conclusionLines = [
+        `1. Le jeu de données « ${state.fileName} » comprend ${state.cleanRows.length.toLocaleString('fr-FR')} observations valides (${state.duplicatesCount} doublon(s) supprimé(s)) et ${state.numericCols.length} variable(s) numérique(s).`,
+        `2. Qualité des données : ${state.missingTotal} valeur(s) manquante(s) détectée(s) sur l'ensemble du fichier.`,
+        `3. Contrôle IQR : ${state.outlierRowIndices.size} ligne(s) contiennent au moins une valeur atypique${state.excludeOutliers ? ' (actuellement exclues des calculs)' : ' (actuellement incluses)'}.`,
       ];
-
-      document.getElementById('conclusionTextarea').value = lines.join('\n');
-
-      // Proposition automatique d'une règle d'alerte
-      const targetCol = state.numericCols.find(c => /co2|co₂/i.test(c)) || col0;
-      const tStats = statsByCol[targetCol];
-      let threshold = tStats.mean + 1.5 * tStats.std;
-      let rule = `Déclencher une alerte si « ${targetCol} » dépasse ${fmt(threshold)} pendant 5 minutes consécutives.`;
-      if (/co2|co₂/i.test(targetCol) && tStats.max > 1000) {
-        rule = `Déclencher une alerte et aérer la salle si « ${targetCol} » reste au-dessus de 1 000 ppm pendant 5 minutes consécutives (max observé : ${fmt(tStats.max, 0)} ppm).`;
+      if (firstVar && statsMap[firstVar]) {
+        const s = statsMap[firstVar];
+        conclusionLines.push(`4. Pour « ${firstVar} », la moyenne est de ${formatNum(s.mean)} (médiane ${formatNum(s.median)}), entre ${formatNum(s.min)} et ${formatNum(s.max)} (écart-type ${formatNum(s.std)}).`);
+        document.getElementById('alertRuleText').textContent =
+          `Déclencher une alerte si « ${firstVar} » dépasse ${formatNum(s.mean + 2 * s.std)} ou descend sous ${formatNum(s.mean - 2 * s.std)} (moyenne ± 2×écart-type).`;
+      } else {
+        conclusionLines.push('4. Aucune variable numérique n\'a permis de calculer une tendance statistique.');
+        document.getElementById('alertRuleText').textContent = 'Ajoutez au moins une colonne numérique pour générer une règle d\'alerte automatique.';
       }
-      document.getElementById('alertRuleText').textContent = rule;
+      conclusionLines.push('5. Vérifier en priorité les valeurs hors intervalle normal IQR avant toute prise de décision opérationnelle.');
+
+      document.getElementById('conclusionTextarea').value = conclusionLines.join('\n');
     }
-
-    // =========================================================================
-    // EXPORT CSV PRÉPARÉ
-    // =========================================================================
-    btnDownloadCsv.addEventListener('click', () => {
-      const rows = getActiveRows();
-      if (!rows || rows.length === 0) {
-        showToast('Aucune donnée à exporter.', '⚠️');
-        return;
-      }
-      const csv = Papa.unparse(rows, { delimiter: ';' });
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const base = state.fileName.replace(/\.csv$/i, '') || 'donnees';
-      a.href = url;
-      a.download = `${base}_prepare.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('CSV préparé téléchargé avec succès !', '📥');
-    });
-
-    // =========================================================================
-    // EXPORT PDF DIRECT (html2pdf.js — sans jamais utiliser window.print())
-    // =========================================================================
-    btnExportPdf.addEventListener('click', async () => {
-      if (!window.html2pdf) {
-        showToast('Bibliothèque PDF en cours de chargement, réessayez.', '⚠️');
-        return;
-      }
-
-      const originalHtml = btnExportPdf.innerHTML;
-      btnExportPdf.disabled = true;
-      btnExportPdf.classList.add('opacity-75', 'cursor-wait');
-      btnExportPdf.innerHTML = `
-        <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-        </svg>
-        Génération du PDF...
-      `;
-
-      const tempReplacements = [];
-      const hiddenElements = [];
-
-      try {
-        // Masquer les éléments marqués .no-print (ex: bouton bascule)
-        resultsScreen.querySelectorAll('.no-print').forEach(el => {
-          hiddenElements.push({ el, prev: el.style.display });
-          el.style.display = 'none';
-        });
-
-        // Convertir temporairement les canvas Chart.js en images PNG nettes
-        resultsScreen.querySelectorAll('canvas').forEach(canvas => {
-          const img = document.createElement('img');
-          img.src = canvas.toDataURL('image/png', 1.0);
-          img.style.width = '100%';
-          img.style.height = 'auto';
-          img.style.display = 'block';
-          canvas.parentNode.insertBefore(img, canvas);
-          tempReplacements.push({ orig: canvas, temp: img, prev: canvas.style.display });
-          canvas.style.display = 'none';
-        });
-
-        // Convertir la zone de texte éditable en paragraphe statique pour un rendu complet
-        const ta = document.getElementById('conclusionTextarea');
-        if (ta) {
-          const p = document.createElement('div');
-          p.className = 'text-sm text-slate-800 leading-relaxed whitespace-pre-wrap p-4 rounded-xl border border-slate-200 bg-slate-50';
-          p.textContent = ta.value;
-          ta.parentNode.insertBefore(p, ta);
-          tempReplacements.push({ orig: ta, temp: p, prev: ta.style.display });
-          ta.style.display = 'none';
-        }
-
-        const opt = {
-          margin: [10, 10, 10, 10],
-          filename: 'rapport_analyse_tp.pdf',
-          image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
-        };
-
-        await html2pdf().set(opt).from(resultsScreen).save();
-        showToast('PDF téléchargé : rapport_analyse_tp.pdf', '📄');
-      } catch (err) {
-        console.error('Erreur lors de la génération PDF :', err);
-        showToast('Erreur lors de la création du PDF.', '⚠️');
-      } finally {
-        // Restaurer le DOM interactif
-        tempReplacements.forEach(({ orig, temp, prev }) => {
-          orig.style.display = prev;
-          if (temp.parentNode) temp.parentNode.removeChild(temp);
-        });
-        hiddenElements.forEach(({ el, prev }) => {
-          el.style.display = prev;
-        });
-        btnExportPdf.disabled = false;
-        btnExportPdf.classList.remove('opacity-75', 'cursor-wait');
-        btnExportPdf.innerHTML = originalHtml;
-      }
-    });
-
-    // =========================================================================
-    // ÉCOUTEURS D'ÉVÉNEMENTS (Upload, Drag & Drop, Toggle, Reset)
-    // =========================================================================
-    function handleFile(file) {
-      if (!file) return;
-      Papa.parse(file, {
-        header: true,
-        skipEmptyLines: true,
-        dynamicTyping: false,
-        complete: (results) => {
-          if (results.data && results.data.length > 0) {
-            processDataset(results.data, file.name);
-            showToast(`Fichier « ${file.name} » analysé !`);
-          } else {
-            showToast('Impossible de lire les données de ce fichier.', '⚠️');
-          }
-        },
-        error: () => {
-          showToast('Erreur lors de la lecture du fichier CSV.', '⚠️');
-        },
-      });
-    }
-
-    dropZone.addEventListener('click', () => csvFileInput.click());
-    csvFileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleFile(e.target.files[0]);
-      }
-    });
-
-    ['dragenter', 'dragover'].forEach(evt => {
-      dropZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        dropZone.classList.add('drop-active');
-      });
-    });
-    ['dragleave', 'drop'].forEach(evt => {
-      dropZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('drop-active');
-      });
-    });
-    dropZone.addEventListener('drop', (e) => {
-      const file = e.dataTransfer?.files?.[0];
-      if (file) handleFile(file);
-    });
-
-    btnLoadSample.addEventListener('click', generateSampleData);
-
-    btnToggleOutliers.addEventListener('click', () => {
-      state.excludeOutliers = !state.excludeOutliers;
-      renderAllSteps();
-      showToast(
-        state.excludeOutliers
-          ? 'Valeurs atypiques exclues des calculs et graphiques.'
-          : 'Valeurs atypiques réincluses.',
-        state.excludeOutliers ? '🧹' : '↩️'
-      );
-    });
-
-    btnReset.addEventListener('click', () => {
-      csvFileInput.value = '';
-      state.workbook = null;
-      state.workbookFileName = '';
-      document.getElementById('sheetSelectorWrap').classList.add('hidden');
-      resultsScreen.classList.add('hidden');
-      headerActions.classList.add('hidden');
-      headerActions.classList.remove('flex');
-      uploadScreen.classList.remove('hidden');
-    });
   </script>
 </body>
 </html>
