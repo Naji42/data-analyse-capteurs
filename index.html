@@ -64,6 +64,10 @@
         height: 220px;
       }
     }
+    article {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
     @media print {
       .no-print {
         display: none !important;
@@ -612,20 +616,56 @@
       showToast('CSV préparé téléchargé !');
     });
 
+    // EXPORT PDF COMPLET CORRIGÉ
     btnExportPdf.addEventListener('click', () => {
       const element = resultsScreen;
       const baseName = state.fileName.replace(/\.[^/.]+$/, '') || 'rapport_analyse';
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `${baseName}_rapport.pdf`,
-        image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      };
-      showToast('Génération du PDF en cours...', '📄');
-      html2pdf().set(opt).from(element).save().then(() => {
-        showToast('PDF exporté avec succès !');
+
+      // 1. Remplacer temporairement le textarea par un div pour afficher tout le texte
+      const textarea = document.getElementById('conclusionTextarea');
+      const tempDiv = document.createElement('div');
+      tempDiv.className = 'w-full rounded-xl border border-slate-300 bg-slate-50/60 p-4 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap';
+      tempDiv.textContent = textarea.value;
+      textarea.style.display = 'none';
+      textarea.parentNode.insertBefore(tempDiv, textarea.nextSibling);
+
+      // 2. Empêcher les coupures au milieu des cartes / graphiques
+      const articles = element.querySelectorAll('article');
+      articles.forEach(art => {
+        art.style.pageBreakInside = 'avoid';
+        art.style.breakInside = 'avoid';
       });
+
+      const opt = {
+        margin: [8, 8, 8, 8],
+        filename: `${baseName}_rapport.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          scrollY: 0,
+          windowWidth: 1024,
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+      };
+
+      showToast('Génération du PDF complet en cours...', '📄');
+
+      html2pdf()
+        .set(opt)
+        .from(element)
+        .save()
+        .then(() => {
+          tempDiv.remove();
+          textarea.style.display = '';
+          showToast('PDF complet exporté avec succès !');
+        })
+        .catch(() => {
+          tempDiv.remove();
+          textarea.style.display = '';
+          showToast('Erreur lors de la génération du PDF.', '⚠️');
+        });
     });
 
     // =========================================================================
