@@ -471,7 +471,9 @@
       const median = quantile(sorted, 0.5);
       const min = sorted[0];
       const max = sorted[n - 1];
-      const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+      const variance = n > 1
+        ? values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1)
+        : 0;
       const std = Math.sqrt(variance);
       return { mean, median, min, max, std };
     }
@@ -986,7 +988,13 @@
         `2. Qualité des données : ${state.missingTotal} valeur(s) manquante(s) détectée(s) sur l'ensemble du fichier.`,
         `3. Contrôle IQR : ${state.outlierRowIndices.size} ligne(s) contiennent au moins une valeur atypique${state.excludeOutliers ? ' (actuellement exclues des calculs)' : ' (actuellement incluses)'}.`,
       ];
-      if (firstVar && statsMap[firstVar]) {
+      const co2Col = state.numericCols.find(c => /co2|co₂/i.test(c));
+      if (co2Col && statsMap[co2Col]) {
+        const sc = statsMap[co2Col];
+        conclusionLines.push(`4. Pour « ${co2Col} », la moyenne est de ${formatNum(sc.mean)} (médiane ${formatNum(sc.median)}), entre ${formatNum(sc.min)} et ${formatNum(sc.max)} (écart-type ${formatNum(sc.std)}).`);
+        document.getElementById('alertRuleText').textContent =
+          `Si « ${co2Col} » reste au-dessus de 1 000 ppm pendant 5 minutes, aérer la salle.`;
+      } else if (firstVar && statsMap[firstVar]) {
         const s = statsMap[firstVar];
         conclusionLines.push(`4. Pour « ${firstVar} », la moyenne est de ${formatNum(s.mean)} (médiane ${formatNum(s.median)}), entre ${formatNum(s.min)} et ${formatNum(s.max)} (écart-type ${formatNum(s.std)}).`);
         document.getElementById('alertRuleText').textContent =
