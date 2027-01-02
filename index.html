@@ -911,22 +911,48 @@
         }).join('');
       }
 
-      // Étape 04 : Visualiser
+    // Étape 04 : Visualiser
       state.charts.forEach(c => c.destroy());
       state.charts = [];
       const chartsGrid = document.getElementById('chartsGrid');
       chartsGrid.innerHTML = '';
 
       const maxPoints = 250;
-      const step = Math.max(1, Math.ceil(activeRows.length / maxPoints));
-      const sampledRows = activeRows.filter((_, idx) => idx % step === 0);
-      const labels = sampledRows.map((row, i) => {
-        if (state.dateCol && row[state.dateCol]) {
-          const s = String(row[state.dateCol]);
-          return s.length > 16 ? s.slice(5, 16) : s;
+
+      // Échantillonnage intelligent qui conserve toujours les pics (min et max)
+      function samplePreservePeaks(rows, col, limit) {
+        if (rows.length <= limit) return rows;
+        const bucketCount = Math.floor(limit / 2);
+        const bucketSize = rows.length / bucketCount;
+        const result = [];
+
+        for (let b = 0; b < bucketCount; b++) {
+          const start = Math.floor(b * bucketSize);
+          const end = Math.min(Math.floor((b + 1) * bucketSize), rows.length);
+          if (start >= end) continue;
+
+          let minIdx = start;
+          let maxIdx = start;
+          let minVal = parseNumber(rows[start][col]);
+          let maxVal = minVal;
+
+          for (let j = start + 1; j < end; j++) {
+            const val = parseNumber(rows[j][col]);
+            if (Number.isNaN(val)) continue;
+            if (Number.isNaN(minVal) || val < minVal) { minVal = val; minIdx = j; }
+            if (Number.isNaN(maxVal) || val > maxVal) { maxVal = val; maxIdx = j; }
+          }
+
+          if (minIdx === maxIdx) {
+            result.push(rows[minIdx]);
+          } else if (minIdx < maxIdx) {
+            result.push(rows[minIdx], rows[maxIdx]);
+          } else {
+            result.push(rows[maxIdx], rows[minIdx]);
+          }
         }
-        return `#${i * step + 1}`;
-      });
+        return result;
+      }
 
       state.numericCols.forEach((col, i) => {
         const color = CHART_COLORS[i % CHART_COLORS.length];
@@ -937,6 +963,15 @@
           <div class="chart-wrapper"><canvas></canvas></div>
         `;
         chartsGrid.appendChild(card);
+
+        const sampledRows = samplePreservePeaks(activeRows, col, maxPoints);
+        const labels = sampledRows.map((row, idx) => {
+          if (state.dateCol && row[state.dateCol]) {
+            const s = String(row[state.dateCol]);
+            return s.length > 16 ? s.slice(5, 16) : s;
+          }
+          return `#${idx + 1}`;
+        });
 
         const dataPoints = sampledRows.map(r => {
           const n = parseNumber(r[col]);
@@ -980,7 +1015,6 @@
         });
         state.charts.push(chart);
       });
-
       // Étape 05 : Conclure
       const firstVar = state.numericCols[0];
       const conclusionLines = [
